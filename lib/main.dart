@@ -1,121 +1,71 @@
-import 'package:material_ui/material_ui.dart';
+// Knihovna Material Design: obsahuje hotové widgety (Scaffold, AppBar, Text...)
+import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const MyApp());
-}
+// main() se zavolá jako první při spuštění aplikace
+// "=>" je zkrácený zápis: proveď tento příkaz a skonči
+// runApp() udělá z RecipeApp kořen stromu widgetů
+void main() => runApp(const RecipeApp());
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// Hlavní widget aplikace. StatelessWidget = widget bez stavu (nic si nepamatuje)
+class RecipeApp extends StatelessWidget {
+  // Konstruktor; "super.key" je klíč, podle kterého Flutter rozeznává widgety
+  const RecipeApp({super.key});
 
-  // This widget is the root of your application.
+  // Přepisujeme metodu build() od rodiče
   @override
+  // build() popisuje, jak widget vypadá; musí vrátit widget
   Widget build(BuildContext context) {
+    // MaterialApp = obal celé aplikace (název, téma, první obrazovka)
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'Recepty', // Název aplikace
+      // Téma: Flutter si z oranžové sám vytvoří celou barevnou paletu
+      theme: ThemeData(colorSchemeSeed: Colors.orange),
+      // První obrazovka, která se ukáže po spuštění
+      home: const MainShell(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
+// Kostra s dolními záložkami.
+// StatefulWidget = widget se stavem (pamatuje si vybranou záložku)
+class MainShell extends StatefulWidget {
+  const MainShell({super.key}); // Konstruktor
 
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
+  // Říká Flutteru, kde je třída se stavem
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<MainShell> createState() => _MainShellState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
+// Třída se stavem; "_" na začátku = soukromá (vidět jen v tomto souboru)
+class _MainShellState extends State<MainShell> {
+  int _currentIndex = 0; // Číslo vybrané záložky: 0 = Domů, 1 = Moje
 
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+  // Seznam obrazovek v pořadí záložek (zatím jen zástupné texty)
+  final _screens = const [
+    Center(child: Text('Domů')), // Center dá obsah doprostřed
+    Center(child: Text('Moje')),
+  ];
 
+  // build() se zavolá znovu při každém setState()
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    // Scaffold = kostra obrazovky (horní lišta, obsah, dolní lišta)
     return Scaffold(
-      appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
-      ),
-      body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
-        child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
-          children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
+      appBar: AppBar(title: const Text('Recepty')), // Horní lišta s nadpisem
+      body: _screens[_currentIndex], // Obsah: obrazovka podle vybrané záložky
+      // Dolní navigační lišta
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex, // Která záložka je zvýrazněná
+        // Při klepnutí na záložku dostaneme její číslo do proměnné "i".
+        // setState() změní číslo a řekne Flutteru, ať obrazovku překreslí
+        onDestinationSelected: (i) => setState(() => _currentIndex = i),
+        // Tlačítka lišty; pořadí musí odpovídat seznamu _screens
+        destinations: const [
+          // Ikona domečku + popisek
+          NavigationDestination(icon: Icon(Icons.home), label: 'Domů'),
+          // Ikona srdíčka + popisek
+          NavigationDestination(icon: Icon(Icons.favorite), label: 'Moje'),
+        ],
       ),
     );
   }
