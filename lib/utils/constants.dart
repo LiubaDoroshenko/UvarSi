@@ -20,8 +20,26 @@ const String textApiError = 'Něco se nepovedlo, zkuste to prosím znovu';
 // Oznámení po stažení receptu
 const String textRecipeDownloaded = 'Recept stažen';
 
-
 const String textAddFavorite = 'Do oblíbených';
 const String textRemoveFavorite = 'Odebrat z oblíbených';
 const String textDownload = 'Stáhnout';
 const String textRemoveDownload = 'Odstranit ze stažených';
+
+// ---- Doplnené pre backend (služby) ----
+
+// Názov súboru databázy a jej verzia (pri zmene tabuliek verziu zvýšiť)
+const String dbName = 'recipes.db';
+const int dbVersion = 1;
+
+// Ako dlho čakáme na odpoveď servera, kým vyhlásime chybu
+const Duration apiTimeout = Duration(seconds: 10);
+
+// Koľko náhodných receptov ukázať v bloku "Doporučené"
+const int randomRecipesCount = 6;
+
+// Priečinok v zariadení, kam sa ukladajú fotky stiahnutých receptov
+const String imagesFolder = 'recipe_images';
+
+// Kanál oznámení na Androide
+const String notificationChannelId = 'downloads';
+const String notificationChannelName = 'Stažené recepty';
