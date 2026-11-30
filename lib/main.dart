@@ -1,10 +1,51 @@
 // Knihovna Material Design: obsahuje hotové widgety (Scaffold, AppBar, Text...)
 import 'package:flutter/material.dart';
+// Balík provider: sprístupní služby a stav všetkým obrazovkám
+import 'package:provider/provider.dart';
 
-// main() se zavolá jako první při spuštění aplikace
-// "=>" je zkrácený zápis: proveď tento příkaz a skonči
-// runApp() udělá z RecipeApp kořen stromu widgetů
-void main() => runApp(const RecipeApp());
+import 'providers/home_provider.dart';
+import 'providers/library_provider.dart';
+import 'services/api_service.dart';
+import 'services/database_service.dart';
+import 'services/image_storage_service.dart';
+import 'services/notification_service.dart';
+
+// main() sa zavolá ako prvé pri spustení aplikácie.
+// Je "async", lebo pred štartom musíme počkať na inicializáciu oznámení.
+Future<void> main() async {
+  // Nutné, keď sa pred runApp() používajú pluginy (oznámenia, databáza)
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Služby vytvoríme raz a zdieľame ich v celej aplikácii
+  final api = ApiService();
+  final db = DatabaseService();
+  final images = ImageStorageService();
+  final notifications = NotificationService();
+  await notifications.init();
+
+  // runApp() udělá z RecipeApp kořen stromu widgetů
+  runApp(
+    // MultiProvider zaregistruje všetko, čo obrazovky potrebujú
+    MultiProvider(
+      providers: [
+        // Služby: obrazovky a RecipeProvider si ich vyžiadajú cez context.read
+        Provider.value(value: api),
+        Provider.value(value: db),
+        Provider.value(value: images),
+        Provider.value(value: notifications),
+        // Stav domovskej obrazovky; ".." hneď spustí prvé načítanie
+        ChangeNotifierProvider(
+          create: (_) => HomeProvider(api: api)..loadInitial(),
+        ),
+        // Stav obrazovky "Moje"
+        ChangeNotifierProvider(
+          create: (_) => LibraryProvider(api: api, db: db)..load(),
+        ),
+      ],
+      child: const RecipeApp(),
+    ),
+  );
+}
 
 // Hlavní widget aplikace. StatelessWidget = widget bez stavu (nic si nepamatuje)
 class RecipeApp extends StatelessWidget {
@@ -46,13 +87,23 @@ class _MainShellState extends State<MainShell> {
     Center(child: Text('Moje')),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    // Na Androide 13+ sa zobrazí dialóg s povolením oznámení.
+    // Robíme to tu, keď už aplikácia beží (dialóg sa tak zobrazí spoľahlivo).
+    context.read<NotificationService>().requestPermission();
+  }
+
   // build() se zavolá znovu při každém setState()
   @override
   Widget build(BuildContext context) {
     // Scaffold = kostra obrazovky (horní lišta, obsah, dolní lišta)
     return Scaffold(
       appBar: AppBar(title: const Text('Recepty')), // Horní lišta s nadpisem
-      body: _screens[_currentIndex], // Obsah: obrazovka podle vybrané záložky
+      // IndexedStack drží obe obrazovky nažive, takže sa pri prepnutí záložky
+      // nestratí napísané hľadanie ani poloha v zozname
+      body: IndexedStack(index: _currentIndex, children: _screens),
       // Dolní navigační lišta
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex, // Která záložka je zvýrazněná
