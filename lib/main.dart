@@ -10,6 +10,8 @@ import 'services/database_service.dart';
 import 'services/image_storage_service.dart';
 import 'services/notification_service.dart';
 
+import 'screens/main_shell.dart';
+
 // main() sa zavolá ako prvé pri spustení aplikácie.
 // Je "async", lebo pred štartom musíme počkať na inicializáciu oznámení.
 Future<void> main() async {
@@ -67,57 +69,3 @@ class RecipeApp extends StatelessWidget {
   }
 }
 
-// Kostra s dolními záložkami.
-// StatefulWidget = widget se stavem (pamatuje si vybranou záložku)
-class MainShell extends StatefulWidget {
-  const MainShell({super.key}); // Konstruktor
-
-  // Říká Flutteru, kde je třída se stavem
-  @override
-  State<MainShell> createState() => _MainShellState();
-}
-
-// Třída se stavem; "_" na začátku = soukromá (vidět jen v tomto souboru)
-class _MainShellState extends State<MainShell> {
-  int _currentIndex = 0; // Číslo vybrané záložky: 0 = Domů, 1 = Moje
-
-  // Seznam obrazovek v pořadí záložek (zatím jen zástupné texty)
-  final _screens = const [
-    Center(child: Text('Domů')), // Center dá obsah doprostřed
-    Center(child: Text('Moje')),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    // Na Androide 13+ sa zobrazí dialóg s povolením oznámení.
-    // Robíme to tu, keď už aplikácia beží (dialóg sa tak zobrazí spoľahlivo).
-    context.read<NotificationService>().requestPermission();
-  }
-
-  // build() se zavolá znovu při každém setState()
-  @override
-  Widget build(BuildContext context) {
-    // Scaffold = kostra obrazovky (horní lišta, obsah, dolní lišta)
-    return Scaffold(
-      appBar: AppBar(title: const Text('Recepty')), // Horní lišta s nadpisem
-      // IndexedStack drží obe obrazovky nažive, takže sa pri prepnutí záložky
-      // nestratí napísané hľadanie ani poloha v zozname
-      body: IndexedStack(index: _currentIndex, children: _screens),
-      // Dolní navigační lišta
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex, // Která záložka je zvýrazněná
-        // Při klepnutí na záložku dostaneme její číslo do proměnné "i".
-        // setState() změní číslo a řekne Flutteru, ať obrazovku překreslí
-        onDestinationSelected: (i) => setState(() => _currentIndex = i),
-        // Tlačítka lišty; pořadí musí odpovídat seznamu _screens
-        destinations: const [
-          // Ikona domečku + popisek
-          NavigationDestination(icon: Icon(Icons.home), label: 'Domů'),
-          // Ikona srdíčka + popisek
-          NavigationDestination(icon: Icon(Icons.favorite), label: 'Moje'),
-        ],
-      ),
-    );
-  }
-}
