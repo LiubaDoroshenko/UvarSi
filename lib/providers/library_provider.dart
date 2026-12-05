@@ -56,7 +56,9 @@ class LibraryProvider extends ChangeNotifier {
   List<Recipe> get visible {
     final q = _query.toLowerCase();
     return _items.where((r) {
-      final matchesName = q.isEmpty || r.name.toLowerCase().contains(q);
+      final name = r.name.toLowerCase();
+      final matchesName =
+          q.isEmpty || name.startsWith(q) || name.contains(' $q');
       final matchesCategory =
           _selectedCategory == null || r.category == _selectedCategory;
       return matchesName && matchesCategory;

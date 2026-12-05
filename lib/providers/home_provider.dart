@@ -182,7 +182,14 @@ class HomeProvider extends ChangeNotifier {
     try {
       final List<Recipe> found;
       if (_query.isNotEmpty) {
-        found = await _api.search(_query);
+        // API hledá text kdekoli v názvu, proto výsledky dofiltrujeme:
+        // necháme jen recepty, kde některé SLOVO začíná zadaným textem
+        final q = _query.toLowerCase();
+        final all = await _api.search(_query);
+        found = all.where((r) {
+          final name = r.name.toLowerCase();
+          return name.startsWith(q) || name.contains(' $q');
+        }).toList();
       } else if (_selectedCategory != null) {
         found = await _api.filterByCategory(_selectedCategory!);
       } else if (_selectedArea != null) {
