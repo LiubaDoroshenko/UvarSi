@@ -9,6 +9,12 @@ import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/recipe_card.dart';
+import '../providers/recipe_provider.dart';
+import '../services/api_service.dart';
+import '../services/database_service.dart';
+import '../services/image_storage_service.dart';
+import '../services/notification_service.dart';
+import 'recipe_detail_screen.dart';
 
 
 // StatefulWidget = widget, který si něco pamatuje (tady textové pole)
@@ -48,9 +54,23 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<HomeProvider>().clearSearch();
   }
 
-  //Otevření detailu receptu (zatím nic nedělá) =====
+  // Otevře detail receptu přes celou obrazovku (zakryje i spodní lištu)
   void _openDetail(Recipe recipe) {
-    // TODO: až bude hotový RecipeDetailScreen, otevřít ho tady
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => ChangeNotifierProvider(
+          create: (_) => RecipeProvider(
+            recipe: recipe,
+            api: ctx.read<ApiService>(),
+            db: ctx.read<DatabaseService>(),
+            images: ctx.read<ImageStorageService>(),
+            notifications: ctx.read<NotificationService>(),
+          )..load(),
+          child: const RecipeDetailScreen(),
+        ),
+      ),
+    );
   }
 
   //Co se ukáže pod filtry

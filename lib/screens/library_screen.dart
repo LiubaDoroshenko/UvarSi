@@ -13,6 +13,12 @@ import '../widgets/error_view.dart';
 import '../widgets/filter_bar.dart';
 import '../widgets/loading_view.dart';
 import '../widgets/recipe_card.dart';
+import '../providers/recipe_provider.dart';
+import '../services/api_service.dart';
+import '../services/database_service.dart';
+import '../services/image_storage_service.dart';
+import '../services/notification_service.dart';
+import 'recipe_detail_screen.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -38,12 +44,26 @@ class _LibraryScreenState extends State<LibraryScreen> {
     context.read<LibraryProvider>().setTab(tab);
   }
 
-  // Otevření detailu receptu po klepnutí na kartu
-  void _openDetail(Recipe recipe) {
-    // TODO: až bude hotový RecipeDetailScreen, otevřít ho tady.
-    // Po návratu z detailu je potřeba seznam obnovit (recept mohl být
-    // odebrán z oblíbených nebo ze stažených):
-    //   context.read<LibraryProvider>().load(silent: true);
+  // Otevře detail receptu a po návratu obnoví seznam
+  Future<void> _openDetail(Recipe recipe) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (ctx) => ChangeNotifierProvider(
+          create: (_) => RecipeProvider(
+            recipe: recipe,
+            api: ctx.read<ApiService>(),
+            db: ctx.read<DatabaseService>(),
+            images: ctx.read<ImageStorageService>(),
+            notifications: ctx.read<NotificationService>(),
+          )..load(),
+          child: const RecipeDetailScreen(),
+        ),
+      ),
+    );
+    // Po zavření detailu mohlo dojít ke změně (odebráno z oblíbených / ze stažených)
+    if (!mounted) return;
+    context.read<LibraryProvider>().load(silent: true);
   }
 
   // Co se ukáže pod filtrem (stejně jako na domovské obrazovce)
