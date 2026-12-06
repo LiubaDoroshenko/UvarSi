@@ -55,6 +55,17 @@ class RecipeDetailScreen extends StatelessWidget {
     // Zkratka
     final recipe = provider.recipe;
 
+    // ИЗМЕНЕНО: API někdy vkládá do postupu samostatné řádky "Step 2", "Step 3"...
+    // a některé kroky mají vlastní číslo na začátku ("1. ", "2) ").
+    // Řádky "Step N" vyřadíme a vlastní čísla odstraníme,
+    // aby se čísla neduplikovala s naším číslováním
+    final steps = recipe.steps
+        .where(
+          (s) => !RegExp(r'^step\s*\d+\.?$', caseSensitive: false).hasMatch(s),
+    )
+        .map((s) => s.replaceFirst(RegExp(r'^\d+[\.\)]\s*'), ''))
+        .toList();
+
     //SingleChildScrollView = dá se posouvat prstem,bez něj by dlouhý recept přetekl přes okraj
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -164,9 +175,9 @@ class RecipeDetailScreen extends StatelessWidget {
           Text('Postup', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
 
-          // Klasický "for" s číslem i: potřebujeme pořadové číslo kroku.
-          // recipe.steps = postup rozdělený na jednotlivé řádky (kroky).
-          for (var i = 0; i < recipe.steps.length; i++)
+          // ИЗМЕНЕНО: Klasický "for" s číslem i: potřebujeme pořadové číslo kroku.
+          // steps = postup rozdělený na řádky, bez "Step N" a bez vlastních čísel.
+          for (var i = 0; i < steps.length; i++)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -179,7 +190,7 @@ class RecipeDetailScreen extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   // Text kroku; Expanded zajistí zalomení na další řádek
-                  Expanded(child: Text(recipe.steps[i])),
+                  Expanded(child: Text(steps[i])),
                 ],
               ),
             ),

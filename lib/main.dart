@@ -60,7 +60,7 @@ class RecipeApp extends StatelessWidget {
   Widget build(BuildContext context) {
     // MaterialApp = obal celé aplikace (název, téma, první obrazovka)
     return MaterialApp(
-      title: 'Recepty', // Název aplikace
+      title: 'UvarSi', // Název aplikace
       // Téma: Flutter si z oranžové sám vytvoří celou barevnou paletu
       theme: ThemeData(colorSchemeSeed: Colors.orange),
       // První obrazovka, která se ukáže po spuštění
