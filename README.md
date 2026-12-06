@@ -1,4 +1,4 @@
-# Recepty
+# UvarSi
 
 Mobilní aplikace pro Android napsaná ve Flutteru. Umožňuje vyhledávat recepty, prohlížet jejich detail, ukládat si oblíbené a stahovat recepty pro čtení bez internetu. Data pocházejí z veřejného API [TheMealDB](https://www.themealdb.com/api.php).
 
