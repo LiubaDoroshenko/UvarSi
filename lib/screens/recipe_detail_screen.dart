@@ -30,7 +30,10 @@ class RecipeDetailScreen extends StatelessWidget {
           overflow: TextOverflow.ellipsis, // dlouhý název zkrátí na "..."
         ),
       ),
-      body: _buildContent(context, provider),
+      body: SafeArea(
+        top: false,
+        child: _buildContent(context, provider),
+      ),
     );
   }
 
