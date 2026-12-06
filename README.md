@@ -103,8 +103,8 @@ Databáze obsahuje dvě tabulky: `favorites` (pouze ID receptu) a `downloads` (c
 
 | Člen týmu | Část | Soubory |
 |---|---|---|
-| **Liubov Doroshenko** (frontend) | uživatelské rozhraní: obrazovky a widgety, navigace, spodní lišta, stavy načítání, chyby a prázdný stav, propojení s providery | `main_shell.dart`, `home_screen.dart`, `library_screen.dart`, `recipe_detail_screen.dart`, `recipe_card.dart`, `filter_bar.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart` a nastavení Androidu (manifest, desugaring) |
-| **Ema Oslancová** (backend) | logika aplikace: komunikace s API, lokální databáze, ukládání fotek, oznámení, správa stavu (providery), `pubspec.yaml`, ikona aplikace, `.gitignore`, README | `api_service.dart`, `database_service.dart`, `image_storage_service.dart`, `notification_service.dart`, `home_provider.dart`, `library_provider.dart`, `recipe_provider.dart`, `recipe.dart`, `constants.dart`, `exceptions.dart` |
+| **Liubov Doroshenko** (frontend) | uživatelské rozhraní: obrazovky a widgety, navigace, spodní lišta, stavy načítání, chyby a prázdný stav, propojení s providery | `main_shell.dart`, `home_screen.dart`, `library_screen.dart`, `recipe_detail_screen.dart`, `recipe_card.dart`, `filter_bar.dart`, `loading_view.dart`, `empty_view.dart`, `error_view.dart`|
+| **Ema Oslancová** (backend) | logika aplikace: komunikace s API, lokální databáze, ukládání fotek, oznámení, správa stavu (providery), `pubspec.yaml`, ikona aplikace, `.gitignore`, README | `api_service.dart`, `database_service.dart`, `image_storage_service.dart`, `notification_service.dart`, `home_provider.dart`, `library_provider.dart`, `recipe_provider.dart`, `recipe.dart`, `constants.dart`, `exceptions.dart`, `main.dart` |
 
 Práci jsme sdíleli přes GitHub, každá změna je v historii commitů.
 
@@ -116,4 +116,4 @@ Práci jsme sdíleli přes GitHub, každá změna je v historii commitů.
 ## Zdroje a licence
 
 - Recepty a fotky: [TheMealDB](https://www.themealdb.com/) (veřejné API)
-- Ikona aplikace: 
+- Ikona aplikace: pixabay.com
