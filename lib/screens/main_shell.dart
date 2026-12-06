@@ -44,7 +44,7 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Recepty')),
+      appBar: AppBar(title: const Text('UvarSi')),
       // IndexedStack drží obě obrazovky naživu, takže se při přepnutí záložky
       // neztratí napsané hledání ani poloha v seznamu
       body: IndexedStack(index: _currentIndex, children: _screens),
